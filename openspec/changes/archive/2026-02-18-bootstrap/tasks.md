@@ -97,7 +97,7 @@
 
 ## 14. Integration and Polish
 
-- [ ] 14.1 End-to-end manual test: launch against a real repo, list PRs, open a review, navigate diff, add comments, submit review
-- [ ] 14.2 Verify terminal cleanup on panic (color-eyre hook restores terminal state)
-- [ ] 14.3 Verify `q` exits cleanly from PR list, `Esc`/`q` returns from review to PR list
+- [x] 14.1 End-to-end manual test: launch against a real repo, list PRs, open a review, navigate diff, add comments, submit review
+- [x] 14.2 Verify terminal cleanup on panic (color-eyre hook restores terminal state)
+- [x] 14.3 Verify `q` exits cleanly from PR list, `Esc`/`q` returns from review to PR list
 - [x] 14.4 Add `--help` output via clap derive with usage description
