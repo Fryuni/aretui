@@ -313,7 +313,7 @@ impl App {
                 start_line,
                 start_side,
             }) => {
-                if modifiers == KeyModifiers::CONTROL && code == KeyCode::Enter {
+                if modifiers == KeyModifiers::CONTROL && code == KeyCode::Char('s') {
                     let body = textarea.lines().join("\n").trim().to_string();
                     if body.is_empty() {
                         return Vec::new();
@@ -364,7 +364,7 @@ impl App {
                 event,
                 label,
             }) => {
-                if modifiers == KeyModifiers::CONTROL && code == KeyCode::Enter {
+                if modifiers == KeyModifiers::CONTROL && code == KeyCode::Char('s') {
                     if let Screen::Review(review) = &self.screen {
                         let number = review.pr.as_ref().map(|p| p.number).unwrap_or(0);
                         let commit_id = review

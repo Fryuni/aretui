@@ -18,6 +18,9 @@ pub fn render(frame: &mut Frame<'_>, app: &App) {
         .constraints([Constraint::Min(1), Constraint::Length(1)])
         .split(frame.area());
 
+    frame.render_widget(Clear, chunks[0]);
+    frame.render_widget(Clear, chunks[1]);
+
     match &app.screen {
         Screen::PrList(state) => render_pr_list(frame, chunks[0], state),
         Screen::Review(state) => render_review(frame, chunks[0], state),
@@ -109,7 +112,7 @@ fn render_review(frame: &mut Frame<'_>, area: Rect, state: &review::ReviewState)
             };
             let old = dl.old_line.map_or("".to_string(), |n| n.to_string());
             let new = dl.new_line.map_or("".to_string(), |n| n.to_string());
-            let content = format!("{:>5} {:>5} {}", old, new, dl.content);
+            let content = format!("{:>5} {:>5} {}", old, new, sanitize_for_tui(&dl.content));
             let mut style = Style::default().fg(fg);
             if idx == state.cursor {
                 style = style.bg(Color::DarkGray);
@@ -143,6 +146,7 @@ fn render_review(frame: &mut Frame<'_>, area: Rect, state: &review::ReviewState)
     let diff_p = Paragraph::new(rendered)
         .block(Block::default().title(title).borders(Borders::ALL))
         .wrap(Wrap { trim: false });
+    frame.render_widget(Clear, cols[1]);
     frame.render_widget(diff_p, cols[1]);
 }
 
@@ -177,7 +181,7 @@ fn render_overlay(frame: &mut Frame<'_>, overlay: &Overlay) {
             ..
         } => {
             let text = format!(
-                "Comment on {path}:{line} ({side})\n\n{}\n\nCtrl+Enter: save, Esc: close",
+                "Comment on {path}:{line} ({side})\n\n{}\n\nCtrl+s: save, Esc: close",
                 textarea.lines().join("\n")
             );
             frame.render_widget(
@@ -191,7 +195,7 @@ fn render_overlay(frame: &mut Frame<'_>, overlay: &Overlay) {
             textarea, label, ..
         } => {
             let text = format!(
-                "{label}\n\n{}\n\nCtrl+Enter: submit, Esc: close",
+                "{label}\n\n{}\n\nCtrl+s: submit, Esc: close",
                 textarea.lines().join("\n")
             );
             frame.render_widget(
@@ -269,4 +273,20 @@ fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
             Constraint::Percentage((100 - percent_x) / 2),
         ])
         .split(popup_layout[1])[1]
+}
+
+fn sanitize_for_tui(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    for ch in input.chars() {
+        if ch == '\t' {
+            out.push_str("    ");
+            continue;
+        }
+        if ch.is_control() {
+            out.push(' ');
+            continue;
+        }
+        out.push(ch);
+    }
+    out
 }
